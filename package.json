@@ -1,0 +1,11 @@
+{
+  "name": "smooothy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Faithful 1:1 clone of smooothy.federic.ooo (Astro + WebGL 3D hero + GSAP + smooothy drag-slider), captured verbatim",
+  "scripts": {
+    "dev": "node server.mjs public 3300",
+    "start": "node server.mjs public 3300"
+  }
+}

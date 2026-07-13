@@ -1,0 +1,1 @@
+import{S as r}from"./index.Df881IeS.js";import"./core.CASJN9rL.js";import"./gsap.Py3G-HyP.js";import"./index.D3jsOSc0.js";const e=document.querySelector("[data-slider='vertical']");e&&new r(e,{infinite:!0,snap:!0,vertical:!0});
