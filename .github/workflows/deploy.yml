@@ -1,0 +1,59 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The clone is a captured Astro static build in public/. GitHub Pages serves
+      # this project repo under /web-animation4, so root-absolute asset paths must
+      # be prefixed. Astro's inter-chunk imports are relative (./) and need no change.
+      - name: Prefix paths for the /web-animation4 subpath
+        run: |
+          BP=/web-animation4
+          rm -rf _site && cp -r public _site
+          # HTML (both routes): every root-absolute local ref + the /examples nav link.
+          find _site -name '*.html' -print0 | xargs -0 sed -i \
+            -e "s#=\"/_astro/#=\"$BP/_astro/#g" \
+            -e "s#=\"/fonts/#=\"$BP/fonts/#g" \
+            -e "s#=\"/webgl/#=\"$BP/webgl/#g" \
+            -e "s#=\"/code.css#=\"$BP/code.css#g" \
+            -e "s#=\"/favicon#=\"$BP/favicon#g" \
+            -e "s#=\"/examples#=\"$BP/examples#g" \
+            -e "s#=\"/sitemap#=\"$BP/sitemap#g"
+          # CSS: @font-face url(/fonts/...).
+          find _site -name '*.css' -print0 | xargs -0 sed -i \
+            -e "s#url(/fonts/#url($BP/fonts/#g"
+          # JS chunks: the hardcoded absolute /webgl/ asset fetches (GLB model + HDR).
+          find _site/_astro -name '*.js' -print0 | xargs -0 sed -i \
+            -e "s#\"/webgl/#\"$BP/webgl/#g"
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
